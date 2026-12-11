@@ -15,14 +15,3 @@ print("\n=== STAGE 4 ==="); res, best = run_stage4(d, mask, s3, HERE)
 print("\n=== TEST-SET COMPARISON ===")
 print(pd.DataFrame({k: v["metrics"] for k, v in res.items()}).T.round(3).to_string())
 
-imports = {}
-for f in sorted(glob.glob(os.path.join(HERE, "*.py"))):
-    for n in ast.walk(ast.parse(open(f).read())):
-        mods = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module] if isinstance(n, ast.ImportFrom) else []
-        imports.setdefault(os.path.basename(f), set()).update(m.split(".")[0] for m in mods)
-for f, m in imports.items(): print(f"{f}: {sorted(m)}")
-local = {os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, "*.py"))}
-allowed = {"numpy", "pandas", "matplotlib", "seaborn", "torch"} | local
-bad = {m for s in imports.values() for m in s} - allowed - {"os", "random", "copy", "ast", "glob"}
-print("sklearn imports found:", any("sklearn" in m for s in imports.values() for m in s))
-print("Whitelist violations:", bad or "none")

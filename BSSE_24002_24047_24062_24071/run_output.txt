@@ -59,11 +59,3 @@ LogReg Full     0.793      0.808   0.818  0.813    0.859
 LogReg GA       0.736      0.744   0.792  0.767    0.806
 MLP SGD         0.721      0.716   0.818  0.764    0.800
 MLP Adam        0.700      0.787   0.623  0.696    0.795
-main.py: ['ast', 'glob', 'os', 'pandas', 'stage1_data', 'stage2_ga', 'stage3_classical', 'stage4_mlp']
-metrics_utils.py: ['numpy', 'random']
-stage1_data.py: ['metrics_utils', 'numpy', 'os', 'pandas', 'stage3_classical']
-stage2_ga.py: ['matplotlib', 'metrics_utils', 'numpy', 'random', 'stage3_classical']
-stage3_classical.py: ['metrics_utils', 'numpy']
-stage4_mlp.py: ['copy', 'matplotlib', 'metrics_utils', 'numpy', 'pandas', 'seaborn', 'stage3_classical', 'torch']
-sklearn imports found: False
-Whitelist violations: none
