@@ -1,4 +1,3 @@
-"""Stage 2 - GA feature selection vs random-restart hill climbing (Lectures 12-13). Owner: BSSE24071."""
 import random
 import numpy as np
 import matplotlib
@@ -9,9 +8,9 @@ from stage3_classical import train_logreg, predict_logreg
 
 POP, GENS, K, PC, ELITE, BUDGET = 20, 30, 3, 0.8, 2, 600
 
+#========================================================
 
 def make_fitness(d):
-    """F(x) = 0.70*Recall + 0.30*F1 - 0.05*sum(x)/L, evaluated on the validation set."""
     L, log = d["Xtr"].shape[1], {"n": 0, "best": -9, "trace": []}
     def fitness(mask):
         c = np.array(mask, bool)
@@ -22,17 +21,22 @@ def make_fitness(d):
         return f
     return fitness, log
 
+# creates the fitness evaluator (0.70 recall + 0.30 F1 - feature penalty) and tracks evaluation history.
 
-def fix(ind):                       # an all-zero chromosome selects nothing: flip one bit
+def fix(ind):
     if sum(ind) == 0:
         ind[random.randrange(len(ind))] = 1
     return ind
 
+# helper to make sure an all-zero chromosome flips at least one bit to 1.
 
 def tournament(pop, fit, k=K):
     idx = random.sample(range(len(pop)), k)
     return pop[max(idx, key=lambda i: fit[i])]
 
+# tournament selection to pick k random chromosomes and return the fittest one.
+
+#========================================================
 
 def run_ga(fitness, L):
     pop = [fix([random.randint(0, 1) for _ in range(L)]) for _ in range(POP)]
@@ -43,25 +47,27 @@ def run_ga(fitness, L):
         if max(fit) > best_f:
             best_f, best_ind = max(fit), pop[int(np.argmax(fit))][:]
         order = np.argsort(fit)[::-1]
-        new = [pop[i][:] for i in order[:ELITE]]                      # elitism
+        new = [pop[i][:] for i in order[:ELITE]]
         while len(new) < POP:
             p1, p2 = tournament(pop, fit), tournament(pop, fit)
-            if random.random() < PC:                                  # single-point crossover
+            if random.random() < PC:
                 cut = random.randint(1, L - 1)
                 c1, c2 = p1[:cut] + p2[cut:], p2[:cut] + p1[cut:]
             else:
                 c1, c2 = p1[:], p2[:]
             for c in (c1, c2):
-                for j in range(L):                                    # bit-flip, pm = 1/L
+                for j in range(L):
                     if random.random() < 1 / L:
                         c[j] ^= 1
                 new.append(fix(c))
         pop = new[:POP]
     return best_ind, best_f, best_h, avg_h
 
+""" This function runs the genetic algorithm. In each generation it scores the population,
+- keeps the top elites unchanged, and fills the rest using tournament selection,
+- single-point crossover, and bit-flip mutation until all generations are done. """
 
 def run_hc(fitness, L):
-    """Random-restart steepest-ascent hill climbing, stops at the same evaluation budget."""
     best_ind, best_f, evals = None, -9, 0
     while evals < BUDGET:
         cur = fix([random.randint(0, 1) for _ in range(L)]); f = fitness(cur); evals += 1
@@ -70,12 +76,14 @@ def run_hc(fitness, L):
             nbrs = [n for n in nbrs if sum(n) > 0][:BUDGET - evals]
             fs = [fitness(n) for n in nbrs]; evals += len(fs)
             if not fs or max(fs) <= f:
-                break                                                 # local optimum -> restart
+                break
             cur, f = nbrs[int(np.argmax(fs))], max(fs)
         if f > best_f:
             best_f, best_ind = f, cur
     return best_ind, best_f
 
+""" This function runs random-restart hill climbing under the same evaluation budget.
+- It checks all 1-bit flip neighbors and restarts from a new random state whenever it hits a local optimum. """
 
 def run_stage2(d, out_dir="."):
     set_seed(); L = d["Xtr"].shape[1]
@@ -92,3 +100,6 @@ def run_stage2(d, out_dir="."):
     plt.ylabel("Fitness (validation)"); plt.legend(); plt.grid(alpha=.3); plt.tight_layout()
     plt.savefig(f"{out_dir}/fig1_ga_vs_hc.png", dpi=300); plt.close()
     return mask, names, {"ga_f": ga_f, "hc_f": hc_f, "ga_evals": log_ga["n"], "hc_evals": log_hc["n"]}
+
+""" In this function both GA and hill climbing are executed, the comparison plot is saved
+- as fig1_ga_vs_hc.png, and the selected binary mask and feature names are returned. """

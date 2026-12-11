@@ -1,4 +1,4 @@
-"""Group 5 - Heart Disease (UCI). Runs Stages 1-4 and checks the library whitelist."""
+"""Group 3 - Heart Disease (UCI). Runs Stages 1-4 and checks the library whitelist."""
 import ast, glob, os
 import pandas as pd
 from stage1_data import run_stage1
